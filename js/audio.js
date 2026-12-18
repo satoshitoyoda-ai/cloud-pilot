@@ -22,12 +22,14 @@ const tunes=[
 ]
 const jingles={warning:[523,392,659,784],clear:[523,659,784,1047,988,1175,1568],gift:[659,988,1319],refill:[392,523,659,784,1047]}
 const tempos=[.27,.24,.29,.3,.41,.213],roots=[330,294,349,392,262,294]
-let ctx,media,motor,engine,master,next=0,beat=0,lastTune=-1
+let ctx,media,motor,engine,master,hum,buzz,next=0,beat=0,lastTune=-1
 export function unlock(){
   try{
     if(!ctx){
       ctx=new (window.AudioContext||window.webkitAudioContext)()
       master=ctx.createGain();master.gain.value=.55;master.connect(ctx.destination)
+      hum=ctx.createOscillator();hum.type='triangle';hum.frequency.value=244
+      buzz=ctx.createGain();buzz.gain.value=0;hum.connect(buzz).connect(master);hum.start()
       motor=ctx.createOscillator();motor.type='triangle';motor.frequency.value=65
       engine=ctx.createGain();engine.gain.value=0;motor.connect(engine).connect(master);motor.start()
       if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)media=playbackChannel()
@@ -43,13 +45,29 @@ function note(freq,end,length,volume,wave='sine',delay=0){
   g.gain.exponentialRampToValueAtTime(.0001,t+length)
   o.connect(g).connect(master);o.start(t);o.stop(t+length+.01)
 }
-export function sound(name){
+export function sound(name,v=1){
   if(!ctx||!settings.sound)return
   if(name==='pew')note(1080,490,.105,.045)
-  else if(name==='pop')note(410,1230,.15,.17)
+  else if(name==='pop'){note(365,1320,.15,.19);note(820+v*72,1100+v*72,.29,.122,'triangle',.054)}
+  else if(name==='combo'){note(465+v*88,660+v*119,.24,.18);note(625+v*108,830+v*124,.34,.14,'sine',.1)}
+  else if(name==='plate')note(1500,650,.17,.13,'triangle')
+  else if(name==='switch'||name==='ring')note(605+100*v,1120+110*v,.31,.18)
+  else if(name==='ouch')note(215+290*v,540+500*v,.135,.137,'triangle')
+  else if(name==='whistle'){
+    const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime
+    o.frequency.setValueAtTime(430,t);o.frequency.exponentialRampToValueAtTime(1180,t+v)
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+v*.85);g.gain.linearRampToValueAtTime(0,t+v)
+    o.connect(g).connect(master);o.start();o.stop(t+v)
+  }
+  else if(name==='triple'){for(let i=0;i<3;i++)note(923+i*154,460,.12,.058,'triangle',i*.025)}
+  else if(name==='rocket')note(166,988,.49,.14,'triangle')
+  else if(name==='boom'){for(let i=0;i<6;i++)note(340+i*127,1640,.28,.11,'sine',i*.044)}
+  else if(name==='dodge')note(484,878,.24,.14)
+  else if(name==='bull'){note(820,1290,.25,.19);note(1310,1570,.38,.14,'sine',.12)}
+  else if(name==='boing')note(132,480,.38,.25,'triangle')
   else if(name==='whoosh')note(205,770,.38,.072,'triangle')
   else if(name==='splat'){
-    note(330,61,.21,.22,'triangle')
+    note(330,61,.21,.31,'triangle');note(108,509,.39,.27,'triangle',.11)
     for(let i=0;i<5;i++)note(220+i*86,105,.115,.1,'sine',i*.032)
   }else jingles[name]?.forEach((v,i)=>note(v,v,.36,.15,'triangle',.124*i+(name==='refill'?.16:0)))
 }
@@ -57,6 +75,8 @@ export function audio(g){
   if(!ctx)return
   const t=ctx.currentTime
   const play=g.flying&&!document.hidden
+  buzz.gain.setTargetAtTime(play&&settings.sound&&g.beam?.087:0,t,.035)
+  hum.frequency.setTargetAtTime((g.twin>0?305:222)+13*Math.sin(g.time*17),t,.03)
   engine.gain.setTargetAtTime(play&&settings.sound?.072:0,t,.06)
   motor.frequency.setTargetAtTime(58+Math.abs(g.roll)*82+2*Math.sin(g.time*6),t,.075)
   if(!play&&g.state!=='title'&&g.state!=='ending'||!settings.music||document.hidden)return
@@ -73,10 +93,12 @@ export function audio(g){
     note(bass,bass,.43,.088,'triangle',delay)
   }
   if(k===5&&beat%2)note(149,55,.12,.11,'sine',delay)
-  next=t+delay+tempos[k];beat++
+  if(play&&beat%4===2)note(root*1.5,root*1.5,.12,.066,'triangle',delay)
+  next=t+delay+tempos[k]*(play?.78:1);beat++
 }
 export function hush(){
   if(!ctx)return
+  buzz.gain.setTargetAtTime(0,ctx.currentTime,.02)
   engine.gain.setTargetAtTime(0,ctx.currentTime,.02)
   if(document.hidden){media?.pause();ctx.suspend().catch(()=>{})}
 }

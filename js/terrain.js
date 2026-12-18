@@ -65,6 +65,35 @@ function spire(r,sunset){
   for(let j=0;j<3;j++)m.rock(low,Math.cos(j*2.2)*.61,.18,Math.sin(j*2.2)*.61,.27,.41,.31,.21,j,.06)
   return m
 }
+// Collision landmarks share the same camera projection as the flight path.
+function landmark(stage){
+  const m=new Model()
+  if(stage===1){
+    m.cone(0xa85b40,0,-3,0,1.76,4,1.76)
+    m.tube(0x70cd39,0,-1,0,.91,.29,.91)
+    m.cone(0xfff2cb,0,0,0,.62,2,.62)
+    m.cone(0xed3831,0,.03,0,.505,.47,.505)
+    m.tube(0x1a4871,0,1,0,.48,.15,.48)
+    m.tube(0xffc333,0,1.26,0,.32,.39,.32,0,0,0,2)
+    m.cone(0xe83931,0,1.61,0,.52,.38,.52)
+  }else if(stage===2){
+    for(const sign of [-1,1]){
+      for(let i=0;i<8;i++)m.box(i%2?0xd96231:0xeb8542,sign*1.74,1.12-i*.77,0,1.12+i*.053,.8,1.24,0,0,.035*sign)
+      m.rock(0xffaa59,sign*1.43,1.23,0,1,.87,.88)
+    }
+    m.box(0xc95129,0,1.62,0,4.74,.75,1.45)
+    m.box(0xffb75e,0,2.03,0,4.83,.15,1.5)
+  }else if(stage===3){
+    for(let i=-2;i<=2;i++)m.oval(i%2?0x9188e3:0x6971bc,.42*i,.24-.12*Math.abs(i),0,.58,.73-.14*Math.abs(i),.65)
+    m.box(0xffd523,.06,-.44,.66,.23,.8,.1,0,0,-.48,2)
+    m.box(0xffd523,-.14,-.98,.66,.21,.81,.1,0,0,-.56,2)
+    m.box(0xffd523,0,-.68,.66,.55,.14,.1,0,0,0,2)
+  }else{
+    m.rock(stage===4?0x9b4660:0x968bcc,0,0,0,1.15,1.12,1.1,.51,.33,.27)
+    for(let i=0;i<6;i++)m.rock(stage===4?0xffad58:0x6261a0,.66*Math.sin(i*2.4),.57*Math.cos(i*2.4),.54,.31,.24,.37,i,i*2)
+  }
+  return m.geometry()
+}
 export function terrain(scene,mat,stage) {
   const r=random(884)
   const space=stage===5,canyon=stage===2
@@ -83,7 +112,15 @@ export function terrain(scene,mat,stage) {
     const points=entries.filter(e=>(e[5]||0)===j)
     return {mesh:repeated(scene,model,mat,points.length),points}
   })
-  return (x,z,t,cameraPortrait)=>{
+  const object=new T.Mesh(landmark(stage),mat)
+  scene.add(object)
+  return (x,z,t,cameraPortrait,o)=>{
+    object.visible=!!o?.active
+    if(object.visible){
+      object.position.copy(o.pos)
+      object.scale.setScalar(Math.min(1,cameraPortrait?.59:1,Math.max(.01,(o.left+.32)*4)))
+      if(stage>=4)object.rotation.set(t*.5,t*.64,0)
+    }
     for(const {mesh,points} of sets){
       for(let i=0;i<points.length;i++){
         const [cx,y,d,w,h=w]=points[i]

@@ -38,8 +38,8 @@
     </div>
     <button class="primary" id="play"><svg><use href="#playIcon"/></svg>Play</button>
     <div class="modes">
-      <button id="easy"><svg><use href="#sun"/></svg>Easy</button>
-      <button id="normal"><svg><use href="#bolt"/></svg>Normal</button>
+      <button id="easy"><svg><use href="#sun"/></svg><span>Easy<small>ages 3–5</small></span></button>
+      <button id="normal"><svg><use href="#bolt"/></svg><span>Normal<small>ages 6+</small></span></button>
     </div>
     <div id="stages" aria-label="Stages"></div>
   </div>
@@ -48,10 +48,12 @@
     <button class="round" id="music" aria-label="Music"><svg><use href="#note"/></svg></button>
   </div>
   <button class="round" id="pause" aria-label="Pause" hidden><svg viewBox="0 0 48 48"><path d="M16 12V36M32 12V36" stroke-width="10"/></svg></button>
+  <div id="guns" aria-label="Guns" hidden></div>
   <section id="dialog" hidden>
     <img src="plane.svg" alt="" draggable="false">
     <div id="celebration"></div>
     <h2></h2>
+    <div id="prize" hidden></div>
     <div id="award"></div>
     <div class="actions">
       <button class="round" id="back" aria-label="Title"><svg><use href="#home"/></svg></button>

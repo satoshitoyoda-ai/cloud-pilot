@@ -1,4 +1,4 @@
-const VERSION = 'cloud-pilot-v1.0.0'
+const VERSION = 'cloud-pilot-v1.1.0'
 const FILES = [
   './','./index.html','./manifest.json','./style.css','./plane.svg',
   './icon-180.png','./icon-192.png','./icon-512.png','./sw.js',

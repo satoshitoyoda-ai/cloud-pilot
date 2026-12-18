@@ -8,8 +8,8 @@ function visor(m,z,wide=1){
   m.oval(0x07112d,0,0,z,.962*wide,.515,.34,0,0,0,.13)
   for(const s of sides){
     const x=s*.383*wide
-    m.oval(ice,x,-.024,z+.318,.129*wide,.201,.051,0,s*.14,0,2.15)
-    m.bead(0xffffff,x-.025,.026,z+.369,.044,.054,.022,0,0,0,4)
+    m.oval(ice,x,-.024,z+.318,.129*wide,.201,.051,0,s*.14,0,-2.15)
+    m.bead(0xffffff,x-.025,.026,z+.369,.044,.054,.022,0,0,0,-4)
     m.bead(ink,x,.197,z+.36,.298*wide,.083,.052,0,0,s*.39)
     m.bead(cream,x,.244,z+.37,.269*wide,.052,.045,0,0,s*.39,1.8)
     m.bead(0xff8185,s*.687*wide,-.126,z+.238,.096,.035,.03,0,0,0,2)
@@ -116,6 +116,9 @@ function boss(stage){
 
 export function fleet(scene,material,stage){
   const bodies=[0,1,2].map(k=>repeated(scene,drone(k),material,2))
+  const tint=new T.Color()
+  for(const mesh of bodies)mesh.setColorAt(0,tint)
+  material.uniforms.flash={value:0}
   const prop=new Model()
   for(const s of sides)prop.bead(ink,s*.4,0,0,.452,.046,.131)
   const rotors=repeated(scene,prop,material,12)
@@ -132,12 +135,20 @@ export function fleet(scene,material,stage){
         chief.visible=active
         if(!active)continue
         chief.position.copy(pos)
-        chief.scale.setScalar(size)
-        chief.rotation.set(.085,ship.turn+.08*Math.sin(t),bank)
+        const r=ship.flash/.145
+        // Cubic fade: a sharp white blink per hit, so steady fire never leaves the boss washed out.
+        material.uniforms.flash.value=r?r*r*r:-Math.max(0,ship.wind)*.6
+        chief.scale.set(size*(1+.09*r),size*(1-.13*r),size)
+        chief.rotation.set(.085,ship.turn+.08*Math.sin(t),bank+.07*Math.sin(ship.flash*36))
         continue
       }
       if(!active)continue
-      a.position.copy(pos);a.rotation.set(.14,ship.turn,bank);a.scale.setScalar(size);a.updateMatrix()
+      a.position.copy(pos);a.rotation.set(.14,ship.turn,bank);const r=ship.flash/.145
+      a.scale.set(size*(1+.24*r),size*(1-.35*r),size);a.updateMatrix()
+      tint.r=r||-Math.max(0,ship.wind)
+      tint.g=ship.kind==='gold'?1:0
+      bodies[k].setColorAt(counts[k],tint)
+      bodies[k].instanceColor.needsUpdate=true
       bodies[k].setMatrixAt(counts[k]++,a.matrix)
       for(const s of sides){
         b.position.set(s*1.584,.756,0)
