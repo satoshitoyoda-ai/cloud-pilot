@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#249fed">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cloud Pilot">
+<title>Cloud Pilot</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="title">
+<canvas id="sky"></canvas><canvas id="glass"></canvas><canvas id="panel"></canvas><canvas id="controls"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="speaker" viewBox="0 0 48 48"><path d="M4 18H13L25 8V40L13 30H4Z" fill="currentColor"/><path d="M32 17Q39 24 32 31M38 10Q51 24 38 38" fill="none"/></symbol>
+<symbol id="note" viewBox="0 0 48 48"><path fill="currentColor" d="M16 34V11L39 6V30H36V14L19 18V34Z"/><g fill="currentColor"><ellipse cx="12" cy="36" rx="7" ry="5"/><ellipse cx="32" cy="31" rx="7" ry="5"/></g></symbol>
+<symbol id="home" viewBox="0 0 48 48"><path fill="currentColor" d="M4 23 24 5 44 23H39V41H29V28H19V41H9V23Z"/></symbol>
+<symbol id="playIcon" viewBox="0 0 48 48"><path d="M11 8Q11 4 15 6L42 22Q46 24 42 26L15 42Q11 44 11 40Z" fill="currentColor"/></symbol>
+<symbol id="sun" viewBox="0 0 48 48"><g stroke="#e88612" fill="#ffde3b"><path d="M24 2V6M24 42V46M2 24H6M42 24H46M8 8 11 11M37 37 40 40M8 40 11 37M37 11 40 8"/><circle cx="24" cy="24" r="14" stroke-width="2.5"/></g><path d="M19 21V23M29 21V23M20 28Q24 32 28 28" stroke="#613319" stroke-width="3" fill="none"/></symbol>
+<symbol id="bolt" viewBox="0 0 48 48"><path d="M24 4H38L27 20H39L13 45L19 28H8Z" fill="#ffd838" stroke="#d6730f" stroke-width="3"/></symbol>
+</defs></svg>
+<div id="safe">
+  <div id="title">
+    <div class="hero">
+      <svg class="trail" viewBox="0 0 800 240" aria-hidden="true">
+        <path d="M-45 105Q84 234 208 159C320 91 151 60 174 128Q193 180 327 149" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="12 15" fill="none"/>
+        <g stroke="#fffdf3" stroke-width="5" fill="#ffda2e" stroke-linejoin="round"><path id="spark" d="M0-27Q4-4 22 0Q4 4 0 27Q-4 4-22 0Q-4-4 0-27Z" transform="translate(585 114) rotate(10)"/><use href="#spark" transform="translate(-170 -16) scale(.73)"/><use href="#spark" transform="translate(236 91) scale(.66)"/></g>
+      </svg>
+      <img src="plane.svg" alt="" draggable="false">
+      <h1><span>Cloud</span> <span>Pilot</span></h1>
+    </div>
+    <button class="primary" id="play"><svg><use href="#playIcon"/></svg>Play</button>
+    <div class="modes">
+      <button id="easy"><svg><use href="#sun"/></svg>Easy</button>
+      <button id="normal"><svg><use href="#bolt"/></svg>Normal</button>
+    </div>
+    <div id="stages" aria-label="Stages"></div>
+  </div>
+  <div class="settings">
+    <button class="round" id="sound" aria-label="Sound"><svg><use href="#speaker"/></svg></button>
+    <button class="round" id="music" aria-label="Music"><svg><use href="#note"/></svg></button>
+  </div>
+  <button class="round" id="pause" aria-label="Pause" hidden><svg viewBox="0 0 48 48"><path d="M16 12V36M32 12V36" stroke-width="10"/></svg></button>
+  <section id="dialog" hidden>
+    <img src="plane.svg" alt="" draggable="false">
+    <div id="celebration"></div>
+    <h2></h2>
+    <div id="award"></div>
+    <div class="actions">
+      <button class="round" id="back" aria-label="Title"><svg><use href="#home"/></svg></button>
+      <button class="primary" id="next"><svg><use href="#playIcon"/></svg><span></span></button>
+    </div>
+  </section>
+</div>
+<script type="module" src="js/main.js"></script>
+<script>/* Visit counter (GoatCounter): counts how often this page is opened. No cookies; nothing identifies the player. Live site only. */(function(){if(!/\.github\.io$/.test(location.hostname)||navigator.webdriver)return;var p=location.pathname.replace(/index\.html$/,'');new Image().src='https://pikomori.goatcounter.com/count?p='+encodeURIComponent(p)+'&rnd='+Math.random().toString(36).slice(2);})();</script>
+<!-- pikomori-home -->
+<a id="pk-home" href="/" aria-label="Pikomori home / ピコモリのホームへ" title="Pikomori"><span>🏠</span><b>ホーム / Home?</b></a>
+<style>#pk-home{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:max(8px,env(safe-area-inset-left));z-index:2147483647;height:40px;min-width:40px;box-sizing:border-box;padding:0 9px;border-radius:20px;background:rgba(255,255,255,.82);box-shadow:0 1px 4px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;gap:6px;font:700 15px/1 system-ui,-apple-system,"Hiragino Sans",sans-serif;color:#2f5d3a;text-decoration:none;opacity:.8;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}#pk-home span{font-size:21px}#pk-home b{display:none;font-weight:700}#pk-home.on{opacity:1;background:#fff;box-shadow:0 0 0 3px #2f5d3a}#pk-home.on b{display:inline}@media print{#pk-home{display:none}}</style>
+<script>(function(){var a=document.getElementById("pk-home"),t=0,armed=0,skip=0;if(!a)return;function go(e){e.preventDefault();e.stopPropagation();if(e.type=="click"&&skip){skip=0;return}if(e.type=="pointerup")skip=1;var n=Date.now();if(a.classList.contains("on")){if(n-armed>250)location.href=a.href;return}armed=n;a.classList.add("on");clearTimeout(t);t=setTimeout(function(){a.classList.remove("on")},3000)}function stop(e){e.stopPropagation()}["pointerdown","touchstart","mousedown"].forEach(function(k){a.addEventListener(k,stop,{passive:true})});a.addEventListener("pointerup",go);a.addEventListener("click",go);var q=document.querySelector("#title");function vis(){a.style.display=(q&&q.getClientRects().length)?"flex":"none"}vis();setInterval(vis,500);})();</script>
+<!-- /pikomori-home -->
+</body>
+</html>
